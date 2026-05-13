@@ -102,7 +102,13 @@ public class Clone_Skill : Skill
         }
 
 
-        GameObject newClone = Instantiate(clonePrefab);
+        // 优先从对象池获取，池中无可用对象时自动新建
+        GameObject newClone;
+        if (ObjectPool.Instance != null)
+            newClone = ObjectPool.Instance.Get("Clone", _clonePosition.position + _offset, Quaternion.identity);
+        else
+            newClone = Instantiate(clonePrefab, _clonePosition.position + _offset, Quaternion.identity);
+
         newClone.GetComponent<Clone_Skill_Controller>().SetupClone(_clonePosition,cloneDuration,canAttack,_offset,FindClosestEnemy(_clonePosition.transform),canDuplicateClone,chanceToDuplicate,player,attackMultiplier);
     }
 

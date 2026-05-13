@@ -36,7 +36,18 @@ public class Clone_Skill_Controller : MonoBehaviour
             sr.color = new Color(1,1,1,sr.color.a - (Time.deltaTime * colorLoosingSpeed));
             
             if(sr.color.a <= 0)
-                Destroy(gameObject);
+            {
+                // 使用对象池归还而非Destroy，避免频繁GC
+                if (ObjectPool.Instance != null)
+                {
+                    ResetClone();
+                    ObjectPool.Instance.Release("Clone", gameObject);
+                }
+                else
+                {
+                    Destroy(gameObject);
+                }
+            }
         }
     }
 
@@ -96,6 +107,21 @@ public class Clone_Skill_Controller : MonoBehaviour
         }
     }
 
+
+    /// <summary>
+    /// 归还对象池前重置分身状态，确保下次取出时是干净的状态
+    /// </summary>
+    private void ResetClone()
+    {
+        sr.color = Color.white;
+        cloneTimer = 0;
+        attackMultiplier = 0;
+        closestEnemy = null;
+        canDuplicateClone = false;
+        chanceToDuplicate = 0;
+        facingDir = 1;
+        anim.SetInteger("AttackNumber", 0);
+    }
 
     private void FaceClosestTarget()
     {
